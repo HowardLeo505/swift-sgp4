@@ -47,3 +47,8 @@ std::optional<libsgp4::Eci> createEci(libsgp4::SGP4 sgp4, libsgp4::DateTime date
         return std::nullopt;
     }
 }
+
+//std::optional<libsgp4::CoordGeodetic> createCoordGeo(double lat, double lon, double alt) {
+//  
+//  return libsgp4::CoordGeodetic(lat, lon, alt);
+//}

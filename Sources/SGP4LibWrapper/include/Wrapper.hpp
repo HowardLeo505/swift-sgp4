@@ -33,5 +33,6 @@
 
 std::optional<libsgp4::Tle> createTLE(std::string title, std::string firstLine, std::string secondLine);
 std::optional<libsgp4::Eci> createEci(libsgp4::SGP4, libsgp4::DateTime);
+//std::optional<libsgp4::CoordGeodetic> createCoordGeo(double lat, double lon, double alt);
 
 #endif /* TleWrapper_hpp */

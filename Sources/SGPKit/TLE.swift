@@ -22,6 +22,7 @@
  SOFTWARE.
  */
 
+import SGP4LibWrapper
 import Foundation
 
 /// Errors that can occur when constructing or validating a TLE.
@@ -51,7 +52,7 @@ public enum TLEError: Error {
 /// Equatable:
 /// - Two `TLE` values are equal when all three stored properties are equal using
 ///   exact string comparison.
-public struct TLE: Sendable, Codable, Equatable {
+public struct TLE: Hashable, Sendable, Codable, Equatable {
 
     /// The title (line 0) of the TLE set. May be empty.
     public let title: String
@@ -62,6 +63,13 @@ public struct TLE: Sendable, Codable, Equatable {
     /// The second TLE data line (line 2). Expected length: 69 characters.
     public let secondLine: String
 
+    public enum Error: Swift.Error, Equatable, Sendable {
+        /// The provided TLE is invalid or cannot be parsed by the propagation engine.
+        case tle
+        /// The satellite state could not be computed due to a model or state error.
+        case satellite
+    }
+  
     /// Creates a validated `TLE` from its constituent lines.
     ///
     /// - Parameters:
@@ -77,11 +85,11 @@ public struct TLE: Sendable, Codable, Equatable {
     ///     secondLine: "2 25544  51.6431  57.2546 0004487  58.7657  56.7570 15.49688911439444"
     /// )
     /// ```
-    public init(title: String, firstLine: String, secondLine: String) throws {
+    public init(title: String, firstLine: String, secondLine: String) {
         
-        guard firstLine.count == 69 && secondLine.count == 69 else {
-            throw TLEError.linesMustBeSixNineCharactersLong
-        }
+//        guard firstLine.count == 69 && secondLine.count == 69 else {
+//            throw TLEError.linesMustBeSixNineCharactersLong
+//        }
         
         self.title = title
         self.firstLine = firstLine
@@ -115,4 +123,46 @@ public struct TLE: Sendable, Codable, Equatable {
         self.firstLine = try container.decode(String.self)
         self.secondLine = try container.decode(String.self)
     }
+  
+  public func getNoradCatId() throws -> Int {
+    let tle = createTLE(
+        std.string(title),
+        std.string(firstLine),
+        std.string(secondLine)
+    )
+    
+    guard let tleValue = tle.value else {
+        throw Error.tle
+    }
+    
+    return Int(tleValue.NoradNumber())
+  }
+  
+  public func getSGP4() throws -> libsgp4.SGP4 {
+    let tle = createTLE(
+        std.string(title),
+        std.string(firstLine),
+        std.string(secondLine)
+    )
+    
+    guard let tleValue = tle.value else {
+        throw Error.tle
+    }
+    
+    return libsgp4.SGP4(tleValue)
+  }
+  
+  public func getCPP() throws -> libsgp4.Tle {
+    let tle = createTLE(
+        std.string(title),
+        std.string(firstLine),
+        std.string(secondLine)
+    )
+    
+    guard let tleValue = tle.value else {
+      throw Error.tle
+    }
+    
+    return tleValue
+  }
 }
